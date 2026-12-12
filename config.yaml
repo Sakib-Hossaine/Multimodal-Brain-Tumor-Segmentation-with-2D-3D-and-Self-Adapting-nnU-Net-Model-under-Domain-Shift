@@ -1,0 +1,65 @@
+data_root: data
+mask_root: masks
+modalities:
+  T1: processed/T1.nii.gz
+  T2: processed/T2_final.nii.gz
+  COR: processed/COR_final.nii.gz
+mask_filename: Tumor.nii.gz
+n_splits: 5
+seed: 42
+workers: 2                         # 4 থেকে কমিয়ে 2 করা হয়েছে (Windows-এ RAM সেফ রাখতে; সমস্যা হলে 0 রাখবেন)
+gpu:
+  require_cuda: true
+  amp: true
+  auto_batch_size: true
+  auto_patch_size: true
+max_epochs: 150
+learning_rate: 0.001
+weight_decay: 0.0001
+early_stopping_patience: 20
+experiment:
+  backbone: scratch                # অরিজিনাল বেসলাইন ঠিক রাখা হয়েছে
+  pretrained: false
+  encoder_learning_rate: 0.0001
+  decoder_learning_rate: 0.001
+  cosine_warmup: true              # শুধু ওয়ার্মআপ ও স্মুথ লার্নিং রেট শিডিউল রাখা হয়েছে
+  warmup_epochs: 5
+  hard_example_mining: false
+  patience: 15
+  run_tag: 'balanced_v1'
+loss:
+  bce_weight: 1.0                  # 0.5 থেকে ফিরিয়ে 1.0 করা হয়েছে
+  dice_weight: 1.5                 # 2.0 থেকে কমিয়ে ব্যালেন্সড 1.5 রাখা হয়েছে
+  smooth: 1.0
+  pos_weight: 2.0
+  foreground_slice_weight: 3.0
+2d:
+  base_channels: 32                # অরিজিনাল 32 রাখা হয়েছে
+  norm: group
+  batch_size: 8
+3d:
+  base_channels: 16                # অরিজিনাল 16 রাখা হয়েছে (VRAM সেফ রাখতে)
+  batch_size: 1
+  patch_size:
+    - 16                           # অরিজিনাল [16, 128, 128] রাখা হয়েছে
+    - 128
+    - 128
+  overlap: 0.6                     # 0.75 অনেক স্লো করে দেয়, তাই 0.6 রাখা হয়েছে
+augmentation:
+  flip: true
+  rotation_degrees: 10             # 15 থেকে কমিয়ে হালকা 10 ডিগ্রি করা হয়েছে
+  rotation_probability: 0.4
+  flip_probability: 0.5
+  scale_probability: 0.5
+  intensity_scale:
+    - 0.9
+    - 1.1
+  scale_range:
+    - 0.95
+    - 1.05
+  noise_std: 0.025
+  intensity_shift: 0.1
+outputs:
+  models: models
+  results: results
+  splits: splits
